@@ -206,7 +206,16 @@
   window.mochiPageTop = pageTop;   // motion.js returns you to your section with it
 
   // Lenis drives the scroll; GSAP's ticker drives Lenis so both share one clock.
-  const lenis = new Lenis({ lerp: 0.1 });
+  // holdAt (set by How to play) is the furthest a wheel or trackpad swipe may go for now, or null.
+  let holdAt = () => null;
+  const lenis = new Lenis({ lerp: 0.1, virtualScroll: (e) => {
+    if (e.event.type !== "wheel" || e.event.ctrlKey || e.deltaY <= 0) return true;      // down only; ctrl+wheel is zoom
+    const limit = holdAt(), from = lenis.targetScroll;
+    if (limit === null || from > limit + 2 || from + e.deltaY <= limit) return true;
+    e.deltaY = Math.max(limit - from, 0);
+    if (e.event.cancelable) e.event.preventDefault();      // Lenis leaves a step of 0 to the browser, which would scroll
+    return true;
+  } });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -284,21 +293,42 @@
         if (want === beat) return;
         beat = want;
         const left = Math.abs(stops[want] - tl.time());
-        gsap.to(tl, { time: stops[want], duration: Math.min(left, 1.2 + left * 0.25), ease: "none", overwrite: true });
+        gsap.to(tl, { time: stops[want], duration: Math.min(left, 1 + left * 0.2), ease: "none", overwrite: true });
       };
-      ScrollTrigger.create({ trigger: play, start: "top top", end: "+=80%", pin: true });
+      // Touch flings cannot be held back below, so a touch screen gets a longer stretch to fling through.
+      const pin = ScrollTrigger.create({ trigger: play, start: "top top", end: matchMedia("(pointer: coarse)").matches ? "+=140%" : "+=80%", pin: true });
+      // One hard swipe could carry the page past the cards before they were in. The first time down, stop it where
+      // the cards are still in place until the last one lands (never longer than 4 seconds), then let go for good.
+      let seen = false, heldSince = 0;
+      holdAt = () => {
+        if (seen || lenis.targetScroll > pin.end + 2) return null;
+        if (tl.time() >= tl.duration() - 0.25) { seen = true; return null; }
+        if (!heldSince && lenis.targetScroll >= pin.end - 2) heldSince = performance.now();
+        if (heldSince && performance.now() - heldSince > 4000) { seen = true; return null; }
+        return pin.end - 1;
+      };
       ScrollTrigger.create({ trigger: how, start: "top 45%", end: "+=135%", onUpdate: chase, onRefresh: chase, onLeave: chase, onLeaveBack: chase });
+      return () => { holdAt = () => null; };
     } else {
       // Cards are stacked: the words come in together, then each card as you reach it, from alternate sides.
+      const acts = [];
       const playAt = (tl, trigger, start) => {
         tl.pause(0);
-        ScrollTrigger.create({ trigger, start, onEnter: () => tl.play(), onLeaveBack: () => tl.reverse() });
+        const go = (speed) => { if (tl.paused() || tl.reversed()) tl.timeScale(1 + gsap.utils.clamp(0, 2, (speed - 900) / 1000)).play(); };
+        acts.push({ go, at: ScrollTrigger.create({ trigger, start, onEnter: (self) => go(Math.abs(self.getVelocity())), onLeaveBack: () => tl.timeScale(1).reverse() }) });
       };
       const words = gsap.timeline();
       howWords.forEach((word, i) => words.add(swerve(word, 1, 40), i * 0.22));
-      playAt(words, how.querySelector(".h2"), "top 80%");
+      playAt(words, how.querySelector(".h2"), "top 84%");
       // measured from the grid, because the cards themselves are parked off to the side
-      howCards.forEach((card, i) => playAt(swerveCard(card, i % 2 ? 1 : -1), cardsEl, () => `top+=${card.offsetTop - cardsEl.offsetTop} 78%`));
+      howCards.forEach((card, i) => playAt(swerveCard(card, i % 2 ? 1 : -1), cardsEl, () => `top+=${card.offsetTop - cardsEl.offsetTop} 82%`));
+      // A fling can pass a card before it has landed. So look ahead: the faster the page moves, the earlier the cards
+      // start (and the quicker they come in), and they are in place when you get to them.
+      ScrollTrigger.create({ trigger: how, start: "top 400%", end: "bottom top", onUpdate: (self) => {
+        const speed = Math.min(self.getVelocity(), 5000);
+        const ahead = (speed - 1400) * 0.5;      // pixels; nothing at an ordinary pace, so the swerve is still seen
+        if (ahead > 0) acts.forEach(({ go, at }) => { if (self.scroll() < at.start && self.scroll() + ahead > at.start) go(speed); });
+      } });
     }
   });
 
