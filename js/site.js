@@ -1,0 +1,231 @@
+// Mochi's Escape site: Lenis smooth scroll and GSAP scroll scenes over the painted art.
+(() => {
+  "use strict";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Searchlight scene layout ----------
+  // Measured on img/night_rooftops.webp (1536x1024, v2): the walkway Mochi runs on, and the bench she slides under.
+  const PAINT = { w: 1536, h: 1024, ground: 880, benchL: 925, benchR: 1240 };
+  const MOCHI_W = 1446;        // widest pose (run_extended) in source pixels; see img/sizes.json
+  const MOCHI_SCALE = 0.19;    // Mochi in painting pixels per source pixel: low enough to fit under the bench
+  const scene = document.querySelector(".search");
+  const mochi = scene.querySelector(".mochi");
+  const rig = scene.querySelector(".search__rig");
+  const cone = scene.querySelector(".beam__cone");
+  const pool = scene.querySelector(".beam__pool");
+  const dust = scene.querySelector(".dust");
+  const goals = [...scene.querySelectorAll(".mission__goals li")];
+  const detectEl = scene.querySelector(".detect");
+  const detectState = scene.querySelector(".detect__state");
+  const timeEl = scene.querySelector(".spycam__time");
+  // The drone's lens in its own image (dog_drone.webp 1014x572): glass centre and half-width, as fractions.
+  const LENS = { x: 0.478, y: 0.918, half: 0.074 };
+  const poses = {};
+  scene.querySelectorAll(".mochi__pose").forEach((img) => { poses[img.dataset.pose] = img; });
+  let geo = null;
+
+  function layoutSearch() {
+    const vw = scene.clientWidth, vh = scene.clientHeight;
+    const s = Math.max(vw / PAINT.w, vh / PAINT.h);          // cover
+    const benchC = (PAINT.benchL + PAINT.benchR) / 2;
+    // Keep the bench about 62% across on narrow screens, never past the painting's edges.
+    const bgx = Math.min(0, Math.max(vw - PAINT.w * s, vw * 0.62 - benchC * s));
+    const k = MOCHI_SCALE * s;
+    scene.style.setProperty("--s", s);
+    scene.style.setProperty("--bgx", bgx);
+    scene.style.setProperty("--ground", (PAINT.h - PAINT.ground) * s);
+    scene.style.setProperty("--k", k);
+    const saved = rig.style.transform;
+    rig.style.transform = "none";                                   // measure the drone where CSS puts it
+    const sceneBox = scene.getBoundingClientRect(), rigBox = rig.getBoundingClientRect();
+    rig.style.transform = saved;
+    geo = {
+      vw, vh, s, mw: MOCHI_W * k,
+      benchL: bgx + PAINT.benchL * s, benchR: bgx + PAINT.benchR * s, benchC: bgx + benchC * s,
+      groundY: vh - (PAINT.h - PAINT.ground) * s,
+      lensX: rigBox.left - sceneBox.left + rigBox.width * LENS.x,
+      lensY: rigBox.top - sceneBox.top + rigBox.height * LENS.y,
+      lensHalf: rigBox.width * LENS.half,
+      poolR: Math.max(150 * s, MOCHI_W * k * 0.55),
+    };
+    scene.querySelector(".beam").setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+  }
+
+  let curPose = "run_extended";
+  function setPose(name) {
+    if (name === curPose) return;
+    poses[curPose].classList.remove("is-on");
+    poses[name].classList.add("is-on");
+    curPose = name;
+  }
+
+  function puff(x) {
+    if (reduceMotion || !window.gsap) return;
+    const d = document.createElement("div");
+    d.className = "puff";
+    d.style.left = x + "px";
+    d.style.top = geo.groundY + "px";
+    dust.appendChild(d);
+    gsap.fromTo(d, { scale: 0.4, autoAlpha: 1 }, { scale: 1.3, x: -30 * geo.s, y: -10 * geo.s, autoAlpha: 0, duration: 0.45, ease: "power2.out", onComplete: () => d.remove() });
+  }
+
+  const lerp = (a, b, t) => a + (b - a) * Math.min(Math.max(t, 0), 1);
+  let lastStep = null;
+  const smooth = (t) => t * t * (3 - 2 * t);
+
+  // Where the light lands, as the drone scans: back and forth over the right of the roof while Mochi runs in,
+  // onto the bench (p = 0.5) while she hides under it, then away to the left while she runs off to the right.
+  function beamTarget(p) {
+    const g = geo, W = g.vw;
+    const keys = [[0, W * 0.92], [0.14, W * 0.64], [0.26, W * 0.95], [0.5, g.benchC], [0.75, W * 0.08], [0.9, W * 0.34], [1, W * 0.12]];
+    for (let i = 1; i < keys.length; i++) {
+      if (p <= keys[i][0]) {
+        const [p0, x0] = keys[i - 1], [p1, x1] = keys[i];
+        return x0 + (x1 - x0) * smooth((p - p0) / (p1 - p0));
+      }
+    }
+    return keys[keys.length - 1][1];
+  }
+
+  const live = { p: 0.5, hover: 0, detect: 0, mochiX: 0, hidden: false };
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // Draw the drone, its beam and the light pool. Called by renderSearch and on every frame while the drone hovers.
+  function drawBeam() {
+    const g = geo;
+    if (!g) return;
+    const tx = beamTarget(live.p);
+    const lx = g.lensX, ly = g.lensY + live.hover;
+    const ang = Math.atan2(tx - lx, g.groundY - ly);                       // 0 = straight down
+    const tilt = Math.max(-10, Math.min(10, -ang * 180 / Math.PI * 0.3)); // the drone leans toward its light
+    rig.style.transform = `translateY(${live.hover}px) rotate(${tilt}deg)`;
+    const c = Math.cos(tilt * Math.PI / 180), sn = Math.sin(tilt * Math.PI / 180);
+    const ax = lx - g.lensHalf * c, ay = ly - g.lensHalf * sn, bx = lx + g.lensHalf * c, by = ly + g.lensHalf * sn;
+    const r = g.poolR, gy = g.groundY;
+    cone.setAttribute("points", `${ax},${ay} ${bx},${by} ${tx + r},${gy} ${tx - r},${gy}`);
+    pool.setAttribute("cx", tx); pool.setAttribute("cy", gy);
+    pool.setAttribute("rx", r * 1.15); pool.setAttribute("ry", r * 0.3);
+    // Detection: how close the light is to Mochi while she is out in the open.
+    const mc = live.mochiX + g.mw / 2;
+    const raw = live.hidden ? 0 : Math.max(0, 1 - Math.abs(tx - mc) / (r * 3.2));
+    live.detect += (raw - live.detect) * 0.18;
+    const d = live.detect;
+    detectEl.style.setProperty("--detect", d.toFixed(3));
+    const near = Math.abs(tx - mc) < r * 3.2;
+    const st = live.hidden && near ? "hidden" : d < 0.12 ? "sneak" : d < 0.4 ? "careful" : "close";
+    if (detectState.dataset.s !== st) {
+      detectState.dataset.s = st;
+      detectState.textContent = { hidden: "Hidden", sneak: "Sneaking", careful: "Careful...", close: "Too close!" }[st];
+    }
+    const searching = tx > g.benchL && tx < g.benchR;               // the light is on the bench: the drone is curious
+    scene.classList.toggle("is-searching", searching);
+    scene.style.setProperty("--eye", (0.3 + 0.6 * Math.max(searching ? 0.7 : 0, d)).toFixed(2));
+  }
+
+  // p runs 0..1 over the pinned scroll. Run to the bench, slide under it while the beam passes, pop up, run off.
+  function renderSearch(p) {
+    const g = geo, mw = g.mw;
+    const xStart = -mw * 1.1, xSlideIn = g.benchL - mw, xSlideOut = g.benchR - mw, xEnd = g.vw + mw * 0.2;
+    let x, pose, step;
+    if (p < 0.36) {                                    // run in
+      x = lerp(xStart, xSlideIn, p / 0.36);
+      step = Math.floor((x - xStart) / (mw * 0.45));
+      pose = step % 2 ? "run_gathered" : "run_extended";
+    } else if (p < 0.62) {                             // slide under the bench, slowing down
+      const t = (p - 0.36) / 0.26;
+      x = lerp(xSlideIn, xSlideOut, 1 - (1 - t) * (1 - t));
+      step = 100 + Math.floor(t * 5);
+      pose = "slide";
+    } else if (p < 0.66) {                             // pop up
+      x = xSlideOut;
+      step = 200;
+      pose = "run_gathered";
+    } else {                                           // run off
+      x = lerp(xSlideOut, xEnd, (p - 0.66) / 0.34);
+      step = 300 + Math.floor((x - xSlideOut) / (mw * 0.45));
+      pose = step % 2 ? "run_gathered" : "run_extended";
+    }
+    setPose(pose);
+    const bob = pose === "run_gathered" ? -8 * g.s : 0;
+    mochi.style.transform = `translate(${x}px, ${bob}px)`;
+    live.p = p;
+    live.mochiX = x;
+    const mc = x + mw / 2;
+    live.hidden = pose === "slide" && mc > g.benchL && mc < g.benchR;
+    goals.forEach((li) => li.classList.toggle("done", p >= parseFloat(li.dataset.at)));
+    const sec = Math.floor(p * 59), fr = Math.floor((p * 59 * 24) % 24);
+    timeEl.textContent = `23:47:${pad(sec)}:${pad(fr)}`;
+    if (lastStep !== null && step !== lastStep && (pose === "run_extended" || pose === "slide")) puff(x + mw * 0.06);
+    lastStep = step;
+    drawBeam();
+  }
+
+  layoutSearch();
+  renderSearch(0.5);   // the still frame without motion: Mochi under the bench, beam on the bench
+  live.detect = 0;
+  drawBeam();
+
+  // ---------- Motion ----------
+  if (reduceMotion || !window.gsap || !window.ScrollTrigger || !window.Lenis) {
+    window.addEventListener("resize", () => { layoutSearch(); renderSearch(0.5); });
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  // Lenis drives the scroll; GSAP's ticker drives Lenis so both share one clock.
+  const lenis = new Lenis({ lerp: 0.1 });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+    const target = document.querySelector(a.getAttribute("href"));
+    if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: 0 }); }
+  }));
+
+  // Hero intro: the painting settles, then the logo letters drop in like they're landing on a roof.
+  const logoSplit = new SplitText(".logo .line", { type: "chars" });
+  gsap.timeline({ defaults: { ease: "back.out(2.2)" } })
+    .from(".hero__bg", { scale: 1.08, autoAlpha: 0, duration: 1.1, ease: "power2.out" })
+    .from(logoSplit.chars, { yPercent: -120, rotate: () => gsap.utils.random(-25, 25), autoAlpha: 0, duration: 0.6, stagger: 0.035 }, "-=0.5")
+    .from(".hero .store", { y: 24, autoAlpha: 0, duration: 0.45, stagger: 0.08, clearProps: "transform" }, "-=0.25");   // a leftover transform would put the hover ears in front
+
+  // Hero parallax: the painting drifts slower than the page as you scroll away.
+  gsap.to(".hero__bg", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  gsap.to(".hero__copy", { yPercent: -25, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true } });
+  gsap.to(".scroll-cue", { y: 8, repeat: -1, yoyo: true, duration: 0.8, ease: "sine.inOut" });
+
+  // Story: the panel lands, each line pops in, the kittens bounce up.
+  gsap.from(".story .panel", { y: 80, rotate: -2, autoAlpha: 0, duration: 0.8, ease: "power3.out",
+    scrollTrigger: { trigger: ".story", start: "top 75%" } });
+  gsap.from(".story__lead", { y: 16, autoAlpha: 0, duration: 0.5, ease: "power2.out",
+    scrollTrigger: { trigger: ".story__lead", start: "top 85%" } });
+  gsap.from(".story__lines p", { x: -30, autoAlpha: 0, duration: 0.5, stagger: 0.18, ease: "power2.out",
+    scrollTrigger: { trigger: ".story__lines", start: "top 80%" } });
+  gsap.from(".kittens", { y: 50, scale: 0.85, rotate: 5, autoAlpha: 0, duration: 0.7, delay: 0.5, ease: "back.out(2)",
+    scrollTrigger: { trigger: ".story__lines", start: "top 80%" } });
+
+  // Searchlight: pinned, scrubbed by scroll. The drone hovers on its own clock.
+  const state = { p: 0 };
+  renderSearch(0);
+  gsap.to(state, {
+    p: 1, ease: "none", onUpdate: () => renderSearch(state.p),
+    scrollTrigger: { trigger: scene, start: "top top", end: "+=200%", pin: true, scrub: 0.5 },
+  });
+  gsap.from(".mission", { autoAlpha: 0, x: -40, rotate: -6, duration: 0.6, ease: "back.out(1.8)", scrollTrigger: { trigger: scene, start: "top 60%" } });
+  // The drone hovers on its own clock; the beam is redrawn every frame while the scene is on screen.
+  gsap.to(live, { hover: 8, repeat: -1, yoyo: true, duration: 1.4, ease: "sine.inOut" });
+  let onScreen = false;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(scene);
+  gsap.ticker.add(() => { if (onScreen) drawBeam(); });
+  ScrollTrigger.addEventListener("refresh", () => { layoutSearch(); renderSearch(state.p); });
+
+  // How to play: cards deal in.
+  gsap.from(".card", { y: 60, rotate: () => gsap.utils.random(-4, 4), autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.6)",
+    scrollTrigger: { trigger: ".cards", start: "top 80%" } });
+
+  // Final call.
+  gsap.from(".final .h2, .final p, .final .store", { y: 40, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", clearProps: "transform",
+    scrollTrigger: { trigger: ".final", start: "top 75%" } });
+
+  window.addEventListener("load", () => ScrollTrigger.refresh());
+})();

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mochi's Escape</title>
+  <meta name="description" content="Mochi's Escape: a rooftop runner. The dogs are hunting every cat in the city. Run, jump and rescue the kittens.">
+  <meta name="theme-color" content="#120a1f">
+  <meta property="og:title" content="Mochi's Escape">
+  <meta property="og:description" content="The dogs are hunting every cat in the city. Mochi's not waiting around.">
+  <meta property="og:url" content="https://mochisescape.com/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="vendor/lenis.css">
+  <link rel="stylesheet" href="css/site.css?v=20">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="wordmark" href="./">Mochi's Escape</a>
+    <div class="topbar__right">
+      <button class="sound" type="button" aria-pressed="false" aria-label="Play cozy music">
+        <svg class="sound__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound__waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none"/><path class="sound__mute" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound__label">Sound</span>
+      </button>
+      <a class="pill" href="#download">Get the game</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-label="Mochi's Escape">
+      <div class="hero__bg" aria-hidden="true"></div>
+
+      <div class="hero__copy">
+        <h1 class="logo"><span class="line">Mochi's</span> <span class="line accent">Escape</span></h1>
+        <div class="stores"><a class="store" aria-disabled="true" role="link" data-store="ios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>App Store</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>Google Play</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-8v2h3v2H7v-2h3v-2H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h18V5z"/></svg><span><small>Coming soon</small><strong>PC on Steam</strong></span></a></div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Scroll</div>
+    </section>
+
+    <!-- STORY -->
+    <section class="section story" id="story">
+      <div class="section__inner">
+        <div class="panel story__grid">
+          <div>
+            <p class="kicker">The story</p>
+            <h2 class="h2">Run for the rooftops</h2>
+            <p class="story__lead">The dogs are hunting every cat in the city. Mochi's not waiting around.</p>
+            <div class="story__lines">
+              <p>An outlawed gang of dogs has taken over the streets.</p>
+              <p>Their drones sweep the city every night, looking for cats.</p>
+              <p>Mochi has goggles, a bandana and very fast paws.</p>
+              <p>And a box of kittens who need to get out too.</p>
+            </div>
+          </div>
+          <img class="kittens" src="img/kittens_box.webp" width="974" height="715" alt="Four happy kittens peeking out of a cardboard box" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCHLIGHT -->
+    <section class="search" aria-label="The dog drones are searching">
+      <svg class="beam" aria-hidden="true">
+        <defs>
+          <linearGradient id="beam-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff4c8" stop-opacity=".75"/>
+            <stop offset="1" stop-color="#fff0be" stop-opacity=".16"/>
+          </linearGradient>
+          <radialGradient id="pool-fade">
+            <stop offset="0" stop-color="#fff6d0" stop-opacity=".7"/>
+            <stop offset=".7" stop-color="#ffefb8" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#ffefb8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <polygon class="beam__cone" fill="url(#beam-fade)"/>
+        <ellipse class="beam__pool" fill="url(#pool-fade)"/>
+      </svg>
+      <div class="search__rig" aria-hidden="true">
+        <img class="drone" src="img/dog_drone.webp" width="1014" height="572" alt="">
+        <span class="drone__eye"></span>
+        <span class="drone__query">?</span>
+      </div>
+      <div class="spycam" aria-hidden="true">
+        <i class="spycam__corner tl"></i><i class="spycam__corner tr"></i><i class="spycam__corner bl"></i><i class="spycam__corner br"></i>
+        <span class="spycam__rec"><b></b>REC</span>
+        <span class="spycam__time">23:47:00</span>
+      </div>
+      <div class="mission">
+        <p class="kicker">Mission 01</p>
+        <h2 class="mission__title">Stay out of the light</h2>
+        <ul class="mission__goals">
+          <li data-at="0.36">Reach the bench</li>
+          <li data-at="0.62">Hide while the drone passes</li>
+          <li data-at="0.95">Make it across the roof</li>
+        </ul>
+        <div class="detect" aria-hidden="true">
+          <span class="detect__label">Detection</span>
+          <span class="detect__bar"><i></i></span>
+          <span class="detect__state">Sneaking</span>
+        </div>
+      </div>
+      <div class="mochi" aria-hidden="true">
+        <img class="mochi__pose is-on" data-pose="run_extended" src="img/mochi_run_extended.webp" alt="">
+        <img class="mochi__pose" data-pose="run_gathered" src="img/mochi_run_gathered.webp" alt="">
+        <img class="mochi__pose" data-pose="slide" src="img/mochi_slide.webp" alt="">
+      </div>
+      <div class="dust" aria-hidden="true"></div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section class="section how" id="how">
+      <div class="section__inner">
+        <p class="kicker">How to play</p>
+        <h2 class="h2">Swipe. Jump. Slide. Save.</h2>
+        <div class="cards">
+          <article class="card"><img class="card__icon" src="img/icon_swipe.webp" width="256" height="256" alt="" loading="lazy"><h3>Swipe to switch</h3><p>Hop between three rows of rooftops to dodge what's ahead.</p></article>
+          <article class="card"><img class="card__icon" src="img/icon_jump.webp" width="256" height="256" alt="" loading="lazy"><h3>Jump the gaps</h3><p>Swipe up to clear chimneys, vents and the gaps between buildings.</p></article>
+          <article class="card"><img class="card__icon" src="img/icon_slide.webp" width="256" height="256" alt="" loading="lazy"><h3>Slide under</h3><p>Swipe down to duck under washing lines and signs.</p></article>
+          <article class="card"><img class="card__icon" src="img/icon_rescue.webp" width="256" height="256" alt="" loading="lazy"><h3>Rescue kittens</h3><p>Pick up stray kittens along the way. Every one you save counts.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section final" id="download">
+      <div class="section__inner">
+        <h2 class="h2">Help Mochi escape</h2>
+        <p>Coming soon to iPhone, iPad, Android and PC.</p>
+        <div class="stores"><a class="store" aria-disabled="true" role="link" data-store="ios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>App Store</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>Google Play</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-8v2h3v2H7v-2h3v-2H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h18V5z"/></svg><span><small>Coming soon</small><strong>PC on Steam</strong></span></a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 Mochi's Escape. All rights reserved.</span>
+    <nav aria-label="Legal">
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="js/stores.js?v=2" defer></script>
+  <script src="js/site.js?v=9" defer></script>
+  <script src="js/live_layout.js" defer></script>
+  <script src="js/live.js" defer></script>
+  <script src="js/sound.js" defer></script>
+</body>
+</html>

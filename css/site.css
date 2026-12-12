@@ -1,0 +1,385 @@
+/* Mochi's Escape: site styles.
+   Palette follows the game's STAINED CEL look: flat cel bands, dark violet ink, warm dusk. */
+:root {
+  --ink: #120a1f;
+  --ink-2: #2a1a3d;
+  --violet: #7566b8;
+  --violet-deep: #4a3d86;
+  --dusk-1: #3b2f6e;
+  --dusk-2: #5d4a94;
+  --dusk-3: #9a5f9e;
+  --dusk-4: #d9767a;
+  --dusk-5: #f2a25c;
+  --sun: #ffd98a;
+  --paper: #fff4e3;
+  --paper-2: #f6e2c6;
+  --pink: #ff8fa8;
+  --teal: #4fc2b5;
+  --radius: 14px;
+  --display: "Arial Rounded MT Bold", "Nunito", "Varela Round", "Trebuchet MS", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+
+.skip { position: absolute; left: -999px; top: 8px; background: var(--paper); color: var(--ink); padding: 8px 14px; z-index: 100; }
+.skip:focus { left: 8px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 40px);
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.wordmark {
+  font-family: var(--display); font-weight: 900; font-size: 20px; letter-spacing: .02em;
+  text-decoration: none; color: var(--paper);
+  -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+  display: inline-block; transition: color .2s ease, rotate .25s cubic-bezier(.3, 1.8, .5, 1), scale .25s cubic-bezier(.3, 1.8, .5, 1);
+}
+.topbar .pill {
+  font-family: var(--display); font-size: 15px; text-decoration: none;
+  background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px;
+  box-shadow: 0 4px 0 var(--ink);
+  position: relative;
+  transition: translate .18s cubic-bezier(.3, 1.8, .5, 1), box-shadow .18s ease, background-color .18s ease;
+}
+
+/* ---------- Sound toggle (off until clicked) ---------- */
+.topbar__right { display: flex; align-items: center; gap: 12px; }
+.sound {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px;
+  font: 15px var(--display); color: var(--paper); cursor: pointer;
+  background: var(--ink); border: 3px solid var(--paper); border-radius: 999px;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: translate .18s cubic-bezier(.3, 1.8, .5, 1), background-color .18s ease, box-shadow .18s ease;
+}
+.sound__icon { width: 20px; height: 20px; }
+.sound__icon path { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound__icon .sound__waves, .sound__icon .sound__mute { fill: none; }
+.sound .sound__waves { display: none; }
+.sound[aria-pressed="true"] .sound__waves { display: inline; }
+.sound[aria-pressed="true"] .sound__mute { display: none; }
+.sound__bars { display: none; align-items: flex-end; gap: 2px; height: 14px; }
+.sound[aria-pressed="true"] .sound__bars { display: inline-flex; }
+.sound__bars i { width: 3px; height: 100%; background: var(--pink); border-radius: 2px; transform-origin: bottom; animation: eq 1.1s ease-in-out infinite; }
+.sound__bars i:nth-child(2) { animation-delay: -.4s; background: var(--sun); }
+.sound__bars i:nth-child(3) { animation-delay: -.75s; background: var(--teal); }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.sound[aria-pressed="true"] { background: var(--violet-deep); }
+@media (hover: hover) { .sound:hover { translate: 0 -3px; box-shadow: 0 7px 0 var(--ink); } }
+@media (max-width: 480px) { .sound__label { display: none; } .sound { padding: 0 9px; } }
+
+/* ---------- Hover: cat ears pop up from behind the buttons ---------- */
+/* The ears sit behind the button (z-index -1, no stacking context on the button) and slide up on hover. */
+.topbar .pill::before, .store::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 0;
+  width: 58px; height: 20px; translate: -50% 4px;
+  background: no-repeat center / contain;
+  transition: translate .25s cubic-bezier(.3, 1.8, .5, 1);
+}
+.topbar .pill::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 20'%3E%3Cg stroke='%23120a1f' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M4 19 L12 2 L22 19 Z' fill='%23fff4e3'/%3E%3Cpath d='M36 19 L46 2 L54 19 Z' fill='%23fff4e3'/%3E%3C/g%3E%3Cpath d='M10 18 L12.5 9 L17 18 Z M41 18 L45.5 9 L48 18 Z' fill='%23ff8fa8'/%3E%3C/svg%3E");
+}
+.store::before {
+  width: 70px; height: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 20'%3E%3Cg stroke='%23fff4e3' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M4 19 L12 2 L22 19 Z' fill='%23120a1f'/%3E%3Cpath d='M36 19 L46 2 L54 19 Z' fill='%23120a1f'/%3E%3C/g%3E%3Cpath d='M10 18 L12.5 9 L17 18 Z M41 18 L45.5 9 L48 18 Z' fill='%23ff8fa8'/%3E%3C/svg%3E");
+}
+.footer a { background: linear-gradient(var(--pink), var(--pink)) left bottom / 0 2px no-repeat; transition: background-size .25s ease, color .2s ease; }
+
+@media (hover: hover) {
+  .wordmark:hover { color: var(--pink); rotate: -3deg; scale: 1.06; }
+  .topbar .pill:hover { translate: 0 -3px; background: var(--sun); box-shadow: 0 7px 0 var(--ink); }
+  .topbar .pill:hover::before { translate: -50% -15px; }
+  .store:hover { translate: 0 -4px; border-color: var(--pink); box-shadow: 0 8px 0 var(--ink), 0 8px 0 3px var(--pink); }
+  .store:hover::before { translate: -50% -19px; }
+  .store:hover svg { animation: wiggle .5s ease; }
+  .footer a:hover { background-size: 100% 2px; color: var(--paper); }
+}
+/* Keyboard focus gets the same pop as hover. */
+.wordmark:focus-visible { color: var(--pink); }
+.topbar .pill:focus-visible::before { translate: -50% -15px; }
+.store:focus-visible::before { translate: -50% -19px; }
+.footer a:focus-visible { background-size: 100% 2px; }
+@keyframes wiggle { 25% { rotate: -12deg; } 50% { rotate: 10deg; } 75% { rotate: -5deg; } }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; height: 100svh; min-height: 560px; overflow: hidden;
+  /* Banded cel sky: hard stops, no smooth gradient. */
+  background: linear-gradient(to bottom,
+    var(--dusk-1) 0 18%, var(--dusk-2) 18% 34%, var(--dusk-3) 34% 50%,
+    var(--dusk-4) 50% 63%, var(--dusk-5) 63% 100%);
+}
+/* Painted hero (v2: Codex paint-over of the Godot blockout; look approved as hero_bg_B 2026-12-11). Taller than the hero so the parallax drift never shows an edge. */
+.hero__bg {
+  position: absolute; inset: -8% 0 -8% 0;
+  background: url(../img/hero_bg.webp?v=12) center 60% / cover no-repeat;
+}
+/* Living hero (js/live.js): sprites cut from the painting, placed in painting pixels; the layer is scaled like the cover background. */
+.hero__live { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.live-part, .live-birds { position: absolute; left: 0; top: 0; }
+.live-birds { overflow: visible; }
+.live-birds path { fill: none; stroke: #2a1a3a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.live-breathe { transform-origin: 50% 100%; animation: live-breathe 3.8s ease-in-out infinite alternate; }
+.live-sway { animation: live-sway 2.9s ease-in-out infinite alternate; }
+.live-blink { opacity: 0; }
+.live-blink.on { opacity: 1; }
+.live-twitch.twitch { animation: live-twitch .42s ease-out; }
+.hero__live.paused .live-part { animation-play-state: paused; }
+@keyframes live-breathe { from { transform: scale(1, 1); } to { transform: scale(1.008, 1.04); } }
+@keyframes live-sway { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+@keyframes live-twitch { 0% { transform: rotate(0); } 30% { transform: rotate(-16deg); } 60% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
+
+.hero__copy {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; place-content: center; justify-items: center; text-align: center;
+  padding: 0 20px 12vh;
+}
+.logo {
+  margin: 0; font-family: var(--display); font-weight: 900; line-height: .9;
+  font-size: clamp(56px, 11vw, 148px); letter-spacing: .01em;
+  color: var(--paper);
+  -webkit-text-stroke: clamp(8px, 1.3vw, 16px) var(--ink); paint-order: stroke fill;
+  text-shadow: 0 clamp(6px, 1vw, 12px) 0 var(--ink);
+}
+.logo .line { display: block; }
+.logo .accent { color: var(--pink); }
+.hero .stores { margin-top: 28px; }   /* the tagline moved to the story section, so the sun stays clear */
+/* Desktop: frame the painted sun between the title and the store buttons instead of covering it. */
+@media (min-width: 641px) {
+  .hero__copy { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(12vh, 84px) 20px 12vh; }
+  .logo { font-size: clamp(56px, min(11vw, 15vh), 148px); }
+  .hero .stores { margin-top: 0; }
+}
+
+/* ---------- Store buttons ---------- */
+.stores { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.store {
+  display: inline-flex; align-items: center; gap: 12px; min-width: 200px;
+  padding: 10px 18px; text-decoration: none; text-align: left;
+  background: var(--ink); color: var(--paper);
+  border: 3px solid var(--paper); border-radius: 12px;
+  box-shadow: 0 5px 0 var(--ink), 0 5px 0 3px var(--paper);
+  position: relative;
+  transition: translate .18s cubic-bezier(.3, 1.8, .5, 1), box-shadow .18s ease, border-color .18s ease;
+}
+.store:active { translate: 0 3px; box-shadow: 0 2px 0 var(--ink), 0 2px 0 3px var(--paper); }
+.store svg { width: 28px; height: 28px; flex: none; fill: currentColor; }
+.store small { display: block; font-size: 12px; opacity: .8; letter-spacing: .04em; text-transform: uppercase; }
+.store strong { display: block; font-family: var(--display); font-size: 20px; line-height: 1.1; }
+.store[aria-disabled="true"] { cursor: default; }
+/* Official store badges (js/stores.js): shown as supplied, no ears, no hover motion, clear space around them. */
+.store-badge { display: inline-flex; align-items: center; padding: 7px; border-radius: 10px; }   /* plus the row gap of 14: at least a quarter of the height clear on every side */
+.store-badge img { display: block; flex: none; height: 56px; width: auto; max-width: none; }   /* never squeezed */
+.store-badge--android img { height: 83.3px; margin: -13.7px; }   /* Google's file has its clear space built in: 168 of 250 px is badge */
+.store-badge--pc img { box-sizing: border-box; padding: 14px 22px; background: #141617; border-radius: 8px; }   /* Valve's white logo, alone on their dark ground */
+.store-legal { flex-basis: 100%; margin: 10px 0 0; font-size: 12px; opacity: .75; }
+
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 22px; z-index: 6; translate: -50% 0;
+  font-family: var(--display); font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--paper); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+}
+
+/* ---------- Sections ---------- */
+.section { position: relative; padding: clamp(80px, 12vw, 160px) clamp(20px, 6vw, 80px); }
+.section__inner { max-width: 1100px; margin: 0 auto; }
+.kicker {
+  display: inline-block; margin: 0 0 14px; padding: 4px 14px;
+  font-family: var(--display); font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+  background: var(--pink); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px;
+}
+.h2 {
+  margin: 0 0 20px; font-family: var(--display); font-weight: 900;
+  font-size: clamp(38px, 6vw, 76px); line-height: 1;
+  color: var(--paper); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill;
+}
+
+/* Story: paper panel on dark rooftops */
+.story { background: var(--ink-2); }
+.panel {
+  position: relative; background: var(--paper); color: var(--ink);
+  border: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: clamp(28px, 5vw, 64px);
+}
+.panel .h2 { color: var(--pink); }
+.story__lead { margin: -.2em 0 1em; font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.3vw, 28px); line-height: 1.3; color: #c4456f; }   /* deep pink: readable on the paper panel (large text) */
+.story__lines p { margin: 0 0 .6em; font-size: clamp(20px, 2.6vw, 32px); line-height: 1.3; font-family: var(--display); }
+.story__lines p:last-child { margin-bottom: 0; color: var(--violet-deep); }
+.story__grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: center; }
+.kittens { width: 100%; height: auto; }
+
+/* Searchlight scene. JS sets --s (screen px per painting px), --bgx, --ground and --k (Mochi scale). */
+.search {
+  --s: 0.8; --bgx: 0; --ground: 70; --k: 0.13;
+  position: relative; height: 100svh; min-height: 560px; overflow: hidden;
+  background: #241843 url(../img/night_rooftops.webp?v=10) no-repeat;
+  background-size: auto calc(1024px * var(--s));
+  background-position: calc(var(--bgx) * 1px) bottom;
+}
+/* The drone tilts around its lens (47.8% across, 91.8% down the image), so the beam always leaves the lens. */
+.search__rig { position: absolute; top: 3%; left: 50%; z-index: 3; width: clamp(110px, calc(190px * var(--s)), 220px); margin-left: calc(clamp(110px, calc(190px * var(--s)), 220px) / -2); transform-origin: 47.8% 91.8%; will-change: transform; }
+.drone { position: relative; z-index: 2; width: 100%; height: auto; display: block; }
+.drone__eye { /* red eye glow, over the painted eye (44.9% across, 44.7% down) */
+  position: absolute; z-index: 3; left: 44.9%; top: 44.7%; width: 22%; aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255, 70, 70, .85) 0 18%, rgba(255, 60, 60, .35) 40%, transparent 70%);
+  mix-blend-mode: screen; opacity: var(--eye, .3); pointer-events: none;
+}
+.drone__query {
+  position: absolute; z-index: 4; left: 74%; top: -12%; display: grid; place-items: center;
+  width: 1.7em; height: 1.7em; font: 900 clamp(16px, 2vw, 24px)/1 var(--display); color: var(--ink);
+  background: var(--sun); border: 3px solid var(--ink); border-radius: 50% 50% 50% 10%;
+  opacity: 0; scale: .4; transition: opacity .2s, scale .25s cubic-bezier(.3, 1.8, .5, 1);
+}
+.search.is-searching .drone__query { opacity: 1; scale: 1; }
+.beam { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; overflow: visible; }
+
+/* Spy-cam frame over the scene */
+.spycam { position: absolute; inset: clamp(12px, 2.4vw, 28px); z-index: 7; pointer-events: none; font: 700 clamp(11px, 1.1vw, 14px)/1 var(--display); letter-spacing: .14em; color: var(--paper); }
+.spycam::before { /* faint scanlines and a vignette */
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px),
+              radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(10, 4, 24, .45) 100%);
+}
+.search .spycam::before { position: absolute; inset: calc(-1 * clamp(12px, 2.4vw, 28px)); }
+.spycam__corner { position: absolute; width: clamp(22px, 3vw, 40px); height: clamp(22px, 3vw, 40px); border: 0 solid var(--paper); filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 2px 0 var(--ink)); }
+.spycam__corner.tl { top: 0; left: 0; border-width: 4px 0 0 4px; }
+.spycam__corner.tr { top: 0; right: 0; border-width: 4px 4px 0 0; }
+.spycam__corner.bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; }
+.spycam__corner.br { bottom: 0; right: 0; border-width: 0 4px 4px 0; }
+.spycam__rec, .spycam__time { position: absolute; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.spycam__rec { bottom: clamp(14px, 1.6vw, 20px); right: clamp(30px, 4vw, 54px); display: flex; align-items: center; gap: 8px; }
+.spycam__rec b { width: 11px; height: 11px; border-radius: 50%; background: #ff4d5e; border: 2px solid var(--ink); animation: rec 1.1s steps(1) infinite; }
+.spycam__time { bottom: clamp(14px, 1.6vw, 20px); left: clamp(30px, 4vw, 54px); font-variant-numeric: tabular-nums; }
+@keyframes rec { 50% { opacity: 0; } }
+
+/* Mission card: the scene's copy, with objectives that tick off as Mochi gets through */
+.mission {
+  position: absolute; z-index: 6; left: clamp(20px, 6vw, 80px); top: 20%; width: min(300px, 40vw);
+  padding: 16px 18px 14px; color: var(--ink); background: var(--paper);
+  border: 4px solid var(--ink); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--ink); rotate: -1.5deg;
+}
+.mission .kicker { margin-bottom: 8px; background: var(--sun); }
+.mission__title { margin: 0 0 10px; font: 900 clamp(20px, 2.2vw, 28px)/1.05 var(--display); }
+.mission__goals { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 7px; font: 700 clamp(14px, 1.3vw, 16px)/1.25 var(--display); }
+.mission__goals li { position: relative; padding-left: 30px; color: var(--violet-deep); transition: color .2s; }
+.mission__goals li::before { /* the checkbox */
+  content: ""; position: absolute; left: 0; top: -1px; width: 18px; height: 18px;
+  border: 3px solid var(--ink); border-radius: 5px; background: var(--paper);
+}
+.mission__goals li::after { /* the tick, stamped in when the goal is done */
+  content: ""; position: absolute; left: 6px; top: 0; width: 7px; height: 13px;
+  border: solid var(--teal); border-width: 0 4px 4px 0; rotate: 45deg; scale: 0; transition: scale .3s cubic-bezier(.3, 1.9, .5, 1);
+}
+.mission__goals li.done { color: var(--ink); text-decoration: line-through; text-decoration-thickness: 2px; }
+.mission__goals li.done::after { scale: 1; }
+.detect { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; font: 700 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.detect__bar { height: 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.detect__bar i { display: block; height: 100%; width: calc(var(--detect, 0) * 100%); background: linear-gradient(90deg, var(--teal), var(--sun) 55%, #ff4d5e); background-size: calc(100% / max(var(--detect, 0), .01)) 100%; }
+.detect__state { grid-column: 1 / -1; justify-self: end; font-size: 12px; color: var(--violet-deep); }
+.detect__state[data-s="hidden"] { color: var(--teal); }
+.detect__state[data-s="careful"] { color: #c27a16; }
+.detect__state[data-s="close"] { color: #d23a4b; }
+.mochi {
+  position: absolute; left: 0; z-index: 4;
+  bottom: calc(var(--ground) * 1px);
+  width: calc(1446px * var(--k)); height: calc(619px * var(--k));
+  will-change: transform;
+}
+.mochi__pose { position: absolute; right: 0; bottom: 0; height: auto; visibility: hidden; }
+.mochi__pose.is-on { visibility: visible; }
+.mochi__pose[data-pose="run_extended"] { width: calc(1446px * var(--k)); }
+.mochi__pose[data-pose="run_gathered"] { width: calc(1327px * var(--k)); }
+.mochi__pose[data-pose="slide"]        { width: calc(1440px * var(--k)); }
+.dust { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.puff {
+  position: absolute; width: 26px; height: 18px; margin: -18px 0 0 -13px;
+  background: var(--paper-2); border: 3px solid var(--ink); border-radius: 55% 45% 50% 50%;
+}
+
+/* How to play */
+.how { background: var(--paper); color: var(--ink); }
+.how .h2 { color: var(--sun); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 36px; }
+.card {
+  background: #fff; border: 4px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--ink); padding: 24px;
+}
+.card__icon { display: block; width: 84px; height: 84px; margin-bottom: 14px; }
+.card h3 { margin: 0 0 6px; font-family: var(--display); font-size: 24px; }
+.card p { margin: 0; font-size: 17px; }
+
+/* Final call */
+.final {
+  text-align: center;
+  background: linear-gradient(to bottom, var(--dusk-4) 0 30%, var(--dusk-5) 30% 100%);
+  color: var(--ink);
+}
+.final .h2 { color: var(--paper); }
+.final p { font-family: var(--display); font-size: clamp(19px, 2.2vw, 24px); margin: 0 auto 28px; max-width: 32ch; }
+
+/* Footer */
+.footer {
+  background: var(--ink); color: var(--paper-2);
+  padding: 40px clamp(20px, 6vw, 80px); font-size: 15px;
+  display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between;
+}
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.footer a { text-decoration: none; padding-bottom: 2px; }
+
+/* ---------- Legal pages ---------- */
+.legal { background: var(--paper); color: var(--ink); min-height: 100svh; }
+.legal__head { background: var(--dusk-2); padding: 110px clamp(20px, 6vw, 80px) 40px; border-bottom: 5px solid var(--ink); }
+.legal__head .h2 { margin: 0; }
+.legal__body { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; }
+.legal__body h2 { font-family: var(--display); font-size: 26px; margin: 2em 0 .4em; }
+.legal__body p, .legal__body li { font-size: 17px; }
+.draft-note {
+  background: #fff1a8; border: 3px solid var(--ink); border-radius: 10px;
+  padding: 14px 18px; font-size: 16px; margin-bottom: 32px;
+}
+.tbd { background: #ffd6de; padding: 0 4px; border-radius: 4px; }
+
+/* ---------- Motion off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .beam { opacity: .6; }
+  .spycam__rec b { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .store { min-width: 0; flex: 1 1 100%; justify-content: center; }
+  .stores { width: 100%; max-width: 320px; }
+  /* phone: card under the top bar, the drone below it, so the beam has the middle of the screen */
+  .mission { top: 72px; left: 12px; right: 12px; width: auto; padding: 10px 12px 9px; rotate: -1deg; box-shadow: 4px 4px 0 var(--ink); }
+  .mission .kicker { margin-bottom: 4px; font-size: 11px; padding: 2px 10px; }
+  .mission__title { font-size: 19px; margin-bottom: 6px; }
+  .mission__goals { gap: 3px; margin-bottom: 7px; font-size: 13px; }
+  .mission__goals li { padding-left: 24px; }
+  .mission__goals li::before { width: 13px; height: 13px; border-width: 2.5px; }
+  .mission__goals li::after { left: 4px; top: -1px; width: 5px; height: 10px; border-width: 0 3px 3px 0; }
+  .search__rig { top: 268px; }
+  .spycam__time { display: none; }
+  .hero__bg { background-image: url(../img/hero_bg_mobile.webp?v=12); background-position: center bottom; } /* tall painting made for phones */
+  .story__grid { grid-template-columns: 1fr; }
+  .kittens { max-width: 320px; margin: 0 auto; }
+  .store { padding: 8px 16px; }
+  .store strong { font-size: 18px; }
+}
