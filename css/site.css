@@ -311,6 +311,7 @@ a { color: inherit; }
   width: calc(1446px * var(--k)); height: calc(619px * var(--k));
   will-change: transform;
 }
+.mochi__turn { position: absolute; inset: 0; transform-origin: 50% 100%; }   /* mirrored by JS when she runs back */
 .mochi__pose { position: absolute; right: 0; bottom: 0; height: auto; visibility: hidden; }
 .mochi__pose.is-on { visibility: visible; }
 .mochi__pose[data-pose="run_extended"] { width: calc(1446px * var(--k)); }

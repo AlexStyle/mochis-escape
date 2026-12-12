@@ -10,6 +10,7 @@
   const MOCHI_SCALE = 0.19;    // Mochi in painting pixels per source pixel: low enough to fit under the bench
   const scene = document.querySelector(".search");
   const mochi = scene.querySelector(".mochi");
+  const turnEl = scene.querySelector(".mochi__turn");
   const rig = scene.querySelector(".search__rig");
   const cone = scene.querySelector(".beam__cone");
   const pool = scene.querySelector(".beam__pool");
@@ -59,6 +60,25 @@
     curPose = name;
   }
 
+  // Which way Mochi faces: 1 = right (scrolling down), -1 = left (scrolling back up). She keeps facing the way she
+  // last ran. A few pixels of travel are needed before she turns, so a jittery finger or wheel cannot make her flicker.
+  const TURN_AFTER = 0.006;    // of the pinned scroll: about 10 px
+  const face = { dir: 1, v: 1, turning: false, farP: 0 };
+  function drawFace() {
+    const v = Math.sign(face.v || 1) * Math.max(Math.abs(face.v), 0.4);      // never paper-thin halfway round
+    const hop = curPose === "slide" ? 0 : (1 - Math.abs(face.v)) * -14 * geo.s;
+    turnEl.style.transform = `translateY(${hop}px) scaleX(${v})`;
+  }
+  function steer(p) {
+    if ((p - face.farP) * face.dir >= 0) { face.farP = p; return; }          // still going the same way
+    if (Math.abs(p - face.farP) < TURN_AFTER) return;
+    face.dir = -face.dir;
+    face.farP = p;
+    face.turning = true;
+    gsap.to(face, { v: face.dir, duration: 0.24, ease: "power2.inOut", overwrite: true, onUpdate: drawFace,
+      onComplete: () => { face.turning = false; renderSearch(live.p); drawFace(); } });
+  }
+
   function puff(x) {
     if (reduceMotion || !window.gsap) return;
     const d = document.createElement("div");
@@ -66,7 +86,7 @@
     d.style.left = x + "px";
     d.style.top = geo.groundY + "px";
     dust.appendChild(d);
-    gsap.fromTo(d, { scale: 0.4, autoAlpha: 1 }, { scale: 1.3, x: -30 * geo.s, y: -10 * geo.s, autoAlpha: 0, duration: 0.45, ease: "power2.out", onComplete: () => d.remove() });
+    gsap.fromTo(d, { scale: 0.4, autoAlpha: 1 }, { scale: 1.3, x: -30 * geo.s * face.dir, y: -10 * geo.s, autoAlpha: 0, duration: 0.45, ease: "power2.out", onComplete: () => d.remove() });
   }
 
   const lerp = (a, b, t) => a + (b - a) * Math.min(Math.max(t, 0), 1);
@@ -123,27 +143,30 @@
   }
 
   // p runs 0..1 over the pinned scroll. Run to the bench, slide under it while the beam passes, pop up, run off.
+  // Scrolling back up she runs the same path the other way, ducking under the bench from its right side.
   function renderSearch(p) {
     const g = geo, mw = g.mw;
     const xStart = -mw * 1.1, xSlideIn = g.benchL - mw, xSlideOut = g.benchR - mw, xEnd = g.vw + mw * 0.2;
-    let x, pose, step;
-    if (p < 0.36) {                                    // run in
-      x = lerp(xStart, xSlideIn, p / 0.36);
-      step = Math.floor((x - xStart) / (mw * 0.45));
-      pose = step % 2 ? "run_gathered" : "run_extended";
-    } else if (p < 0.62) {                             // slide under the bench, slowing down
-      const t = (p - 0.36) / 0.26;
-      x = lerp(xSlideIn, xSlideOut, 1 - (1 - t) * (1 - t));
-      step = 100 + Math.floor(t * 5);
+    let x;
+    if (p < 0.36) x = lerp(xStart, xSlideIn, p / 0.36);                                // run in
+    else if (p < 0.62) { const t = (p - 0.36) / 0.26; x = lerp(xSlideIn, xSlideOut, 1 - (1 - t) * (1 - t)); }   // slide, slowing down
+    else if (p < 0.66) x = xSlideOut;                                                  // pop up
+    else x = lerp(xSlideOut, xEnd, (p - 0.66) / 0.34);                                 // run off
+    // Going right she is down until 0.62. Going left she goes down as her nose reaches the bench's right end, and stays
+    // down until 0.38, when the light has moved off the bench: standing up any sooner would put her right in it.
+    const sliding = face.dir > 0 ? p >= 0.36 && p < 0.62 : p > 0.38 && x < g.benchR;
+    let pose, step;
+    if (sliding) {
       pose = "slide";
-    } else if (p < 0.66) {                             // pop up
-      x = xSlideOut;
-      step = 200;
+      step = 100 + Math.floor((x - xSlideIn) / (g.benchR - g.benchL) * 5);
+    } else if (face.turning || (face.dir > 0 && p >= 0.62 && p < 0.66)) {              // tucked in: turning, or popping up
       pose = "run_gathered";
-    } else {                                           // run off
-      x = lerp(xSlideOut, xEnd, (p - 0.66) / 0.34);
-      step = 300 + Math.floor((x - xSlideOut) / (mw * 0.45));
-      pose = step % 2 ? "run_gathered" : "run_extended";
+      step = 200;
+    } else {
+      const out = p >= 0.62;
+      const n = Math.floor((x - (out ? xSlideOut : xStart)) / (mw * 0.45));
+      step = (out ? 300 : 0) + n;
+      pose = n % 2 ? "run_gathered" : "run_extended";
     }
     setPose(pose);
     const bob = pose === "run_gathered" ? -8 * g.s : 0;
@@ -155,7 +178,7 @@
     goals.forEach((li) => li.classList.toggle("done", p >= parseFloat(li.dataset.at)));
     const sec = Math.floor(p * 59), fr = Math.floor((p * 59 * 24) % 24);
     timeEl.textContent = `23:47:${pad(sec)}:${pad(fr)}`;
-    if (lastStep !== null && step !== lastStep && (pose === "run_extended" || pose === "slide")) puff(x + mw * 0.06);
+    if (lastStep !== null && step !== lastStep && (pose === "run_extended" || pose === "slide")) puff(x + mw * (face.dir > 0 ? 0.06 : 0.94));   // behind her back paws
     lastStep = step;
     drawBeam();
   }
@@ -208,7 +231,7 @@
   const state = { p: 0 };
   renderSearch(0);
   gsap.to(state, {
-    p: 1, ease: "none", onUpdate: () => renderSearch(state.p),
+    p: 1, ease: "none", onUpdate: () => { steer(state.p); renderSearch(state.p); },
     scrollTrigger: { trigger: scene, start: "top top", end: "+=200%", pin: true, scrub: 0.5 },
   });
   gsap.from(".mission", { autoAlpha: 0, x: -40, rotate: -6, duration: 0.6, ease: "back.out(1.8)", scrollTrigger: { trigger: scene, start: "top 60%" } });
