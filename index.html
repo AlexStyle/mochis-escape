@@ -12,8 +12,8 @@
   <meta property="og:url" content="https://mochisescape.com/">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="vendor/lenis.css">
-  <link rel="stylesheet" href="css/site.css?v=29">
-  <script src="js/motion.js?v=1"></script>
+  <link rel="stylesheet" href="css/site.css?v=31">
+  <script src="js/motion.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -117,7 +117,8 @@
       <div class="dust" aria-hidden="true"></div>
     </section>
 
-    <!-- HOW TO PLAY -->
+    <!-- HOW TO PLAY and the final call sit in one wrapper: on computers it is held as one piece, so the gameplay fills the screen under the cards -->
+    <div class="play">
     <section class="section how" id="how">
       <div class="section__inner">
         <p class="kicker">How to play</p>
@@ -132,13 +133,30 @@
     </section>
 
     <!-- DOWNLOAD -->
-    <section class="section final" id="download">
+    <section class="section final">
       <div class="section__inner">
+        <div class="clips">
+          <figure class="clip">
+            <video muted loop playsinline preload="none" poster="img/clips/town.webp?v=1" width="540" height="960" aria-label="Gameplay: Mochi runs over the rooftops of her hometown by day"><source src="video/town.mp4?v=1" type="video/mp4"></video>
+            <figcaption>Run the rooftops</figcaption>
+          </figure>
+          <figure class="clip">
+            <video muted loop playsinline preload="none" poster="img/clips/boss.webp?v=3" width="540" height="960" aria-label="Gameplay: the giant robot vacuum Big Slurp hurls pillars and barrels at Mochi"><source src="video/boss.mp4?v=2" type="video/mp4"></video>
+            <figcaption>Dodge Big Slurp</figcaption>
+          </figure>
+          <figure class="clip">
+            <video muted loop playsinline preload="none" poster="img/clips/night.webp?v=1" width="540" height="960" aria-label="Gameplay: Mochi runs over the rooftops at night"><source src="video/night.mp4?v=1" type="video/mp4"></video>
+            <figcaption>Slip away by night</figcaption>
+          </figure>
+        </div>
+        <div id="download">
         <h2 class="h2">Help Mochi escape</h2>
         <p>Coming soon to iPhone, iPad, Android and PC.</p>
         <div class="stores"><a class="store" aria-disabled="true" role="link" data-store="ios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>App Store</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v15h10V4zm5 16.2a1 1 0 1 0 0 .01z"/></svg><span><small>Coming soon</small><strong>Google Play</strong></span></a><a class="store" aria-disabled="true" role="link" data-store="pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-8v2h3v2H7v-2h3v-2H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h18V5z"/></svg><span><small>Coming soon</small><strong>PC on Steam</strong></span></a></div>
+        </div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="footer">
@@ -154,9 +172,10 @@
   <script src="vendor/SplitText.min.js" defer></script>
   <script src="vendor/lenis.min.js" defer></script>
   <script src="js/stores.js?v=4" defer></script>
-  <script src="js/site.js?v=13" defer></script>
+  <script src="js/site.js?v=14" defer></script>
   <script src="js/live_layout.js" defer></script>
   <script src="js/live.js?v=1" defer></script>
+  <script src="js/clips.js?v=1" defer></script>
   <script src="js/sound.js?v=1" defer></script>
 </body>
 </html>

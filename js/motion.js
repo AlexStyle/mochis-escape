@@ -37,7 +37,8 @@
     if (back === null) return;
     window.addEventListener("load", () => setTimeout(() => {    // after the scroll scenes have measured themselves
       const s = sections()[Number(back)];
-      if (s && Number(back) > 0) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY);
+      if (s && Number(back) > 0) window.scrollTo(0, window.mochiPageTop ? window.mochiPageTop(s) : s.getBoundingClientRect().top + window.scrollY);
+      if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.update());   // it can miss this one jump
       try { sessionStorage.removeItem(BACK); } catch { /* blocked */ }
       history.scrollRestoration = "auto";
     }, 60));

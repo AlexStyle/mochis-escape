@@ -344,7 +344,7 @@ a { color: inherit; }
 
 /* How to play */
 .how { background: var(--paper); color: var(--ink); overflow-x: clip; }   /* words and cards swerve in from off screen */
-@media (min-width: 1150px) { .how { display: grid; align-items: center; min-height: 100svh; } .how .section__inner { width: 100%; } }   /* held full screen while they arrive */
+@media (min-width: 1150px) { .how { padding-bottom: 52px; } }   /* the gameplay clips follow straight on */
 .how .h2 { color: var(--sun); }
 .how .h2 span { display: inline-block; }
 @media (min-width: 1150px) { .how .h2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; } }   /* same four columns as .cards: each word sits over its own card */
@@ -364,6 +364,26 @@ a { color: inherit; }
   color: var(--ink);
 }
 .final .h2 { color: var(--paper); }
+.final { padding-top: 44px; }
+/* Looping gameplay (js/clips.js): three phone-shaped screens, the outer two leaning like dealt cards. */
+.clips { display: flex; justify-content: center; gap: clamp(20px, 4vw, 56px); margin: 0 0 72px; }
+.clip { margin: 0; width: clamp(200px, 24vw, 270px); }
+.clip:first-child { rotate: -3deg; translate: 0 14px; }
+.clip:last-child { rotate: 3deg; translate: 0 14px; }
+.clip video {
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; box-sizing: border-box;
+  background: var(--ink); border: 6px solid var(--ink); border-radius: 28px; box-shadow: 8px 8px 0 var(--ink);
+}
+.clip figcaption { margin-top: 18px; font: 800 20px/1.2 var(--display); color: var(--ink); }
+@media (max-width: 760px) {   /* phones: a row you swipe, the next clip peeking in */
+  .clips {
+    justify-content: flex-start; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 calc(-1 * clamp(20px, 6vw, 80px)) 48px; padding: 10px calc(50vw - 115px) 14px;
+  }
+  .clips::-webkit-scrollbar { display: none; }
+  .clip { flex: 0 0 230px; scroll-snap-align: center; }
+  .clip:first-child, .clip:last-child { rotate: none; translate: none; }
+}
 .final p { font-family: var(--display); font-size: clamp(19px, 2.2vw, 24px); margin: 0 auto 28px; max-width: 32ch; }
 
 /* Footer */

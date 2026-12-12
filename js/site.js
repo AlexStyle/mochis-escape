@@ -195,6 +195,16 @@
   }
   gsap.registerPlugin(ScrollTrigger, SplitText);
 
+  // Where an element's top will be on the page. The wrapper around How to play is held still for a while, and anything
+  // inside it is that much further down than it looks until the hold is over.
+  const play = document.querySelector(".play");
+  function pageTop(el) {
+    const y = window.scrollY, hold = ScrollTrigger.getAll().find((t) => t.pin === play);
+    const left = hold && el.closest(".play") && el !== play && !el.matches(".how") ? hold.end - Math.min(Math.max(y, hold.start), hold.end) : 0;
+    return el.getBoundingClientRect().top + y + left;
+  }
+  window.mochiPageTop = pageTop;   // motion.js returns you to your section with it
+
   // Lenis drives the scroll; GSAP's ticker drives Lenis so both share one clock.
   const lenis = new Lenis({ lerp: 0.1 });
   lenis.on("scroll", ScrollTrigger.update);
@@ -202,7 +212,7 @@
   gsap.ticker.lagSmoothing(0);
   document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
     const target = document.querySelector(a.getAttribute("href"));
-    if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: 0 }); }
+    if (target) { e.preventDefault(); lenis.scrollTo(pageTop(target) - (target.id === "download" ? 100 : 0)); }
   }));
 
   // Hero intro: the painting settles, then the logo letters drop in like they're landing on a roof.
@@ -276,25 +286,27 @@
         const left = Math.abs(stops[want] - tl.time());
         gsap.to(tl, { time: stops[want], duration: Math.min(left, 1.2 + left * 0.25), ease: "none", overwrite: true });
       };
-      ScrollTrigger.create({ trigger: how, start: "top top", end: "+=80%", pin: true });
+      ScrollTrigger.create({ trigger: play, start: "top top", end: "+=80%", pin: true });
       ScrollTrigger.create({ trigger: how, start: "top 45%", end: "+=135%", onUpdate: chase, onRefresh: chase, onLeave: chase, onLeaveBack: chase });
     } else {
       // Cards are stacked: the words come in together, then each card as you reach it, from alternate sides.
-      const play = (tl, trigger, start) => {
+      const playAt = (tl, trigger, start) => {
         tl.pause(0);
         ScrollTrigger.create({ trigger, start, onEnter: () => tl.play(), onLeaveBack: () => tl.reverse() });
       };
       const words = gsap.timeline();
       howWords.forEach((word, i) => words.add(swerve(word, 1, 40), i * 0.22));
-      play(words, how.querySelector(".h2"), "top 80%");
+      playAt(words, how.querySelector(".h2"), "top 80%");
       // measured from the grid, because the cards themselves are parked off to the side
-      howCards.forEach((card, i) => play(swerveCard(card, i % 2 ? 1 : -1), cardsEl, () => `top+=${card.offsetTop - cardsEl.offsetTop} 78%`));
+      howCards.forEach((card, i) => playAt(swerveCard(card, i % 2 ? 1 : -1), cardsEl, () => `top+=${card.offsetTop - cardsEl.offsetTop} 78%`));
     }
   });
 
   // Final call.
+  gsap.from(".clip", { y: 90, autoAlpha: 0, duration: 0.6, stagger: 0.12, ease: "back.out(1.5)", clearProps: "transform",
+    scrollTrigger: { trigger: ".clips", start: "top 88%", pinnedContainer: play } });
   gsap.from(".final .h2, .final p, .final .store", { y: 40, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", clearProps: "transform",
-    scrollTrigger: { trigger: ".final", start: "top 75%" } });
+    scrollTrigger: { trigger: "#download", start: "top 85%", pinnedContainer: play } });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
