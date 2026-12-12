@@ -189,6 +189,14 @@ a { color: inherit; }
 .store-badge img { display: block; flex: none; height: 56px; width: auto; max-width: none; }   /* never squeezed */
 .store-badge--android img { height: 83.3px; margin: -13.7px; }   /* Google's file has its clear space built in: 168 of 250 px is badge */
 .store-badge--pc img { box-sizing: border-box; padding: 14px 22px; background: #141617; border-radius: 8px; }   /* Valve's white logo, alone on their dark ground */
+.store-badge { position: relative; }
+.store-badge__soon { /* outside the badge's clear space: 14 px, a quarter of its height */
+  position: absolute; left: 0; right: 0; top: calc(50% + 28px + 14px); text-align: center;
+  font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--paper); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+}
+.stores:has(.store-badge__soon) { align-items: center; }
+@media (max-width: 760px) { .stores:has(.store-badge__soon) { row-gap: 36px; } }   /* stacked or wrapped: room for the label */
 .store-legal { flex-basis: 100%; margin: 10px 0 0; font-size: 12px; opacity: .75; }
 
 .scroll-cue {
