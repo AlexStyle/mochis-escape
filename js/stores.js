@@ -1,7 +1,7 @@
 /* Store buttons. Until a store has a real listing, its button says "Coming soon" with a neutral icon.
    When the listing is live, fill in `url`: the button becomes the store's own badge, untouched.
-   `soon: true` shows the badge without a link, with "Coming soon" under it: the designer's choice for the App
-   Store and Google Play, 2026-12-11, knowing Apple's rules ask for a listing or pre-order first. Set it to false
+   `soon: true` shows the badge without a link, with "Coming soon" under it: the designer's choice for all
+   three stores, 2026-12-11, knowing Apple's rules ask for a listing or pre-order first. Set it to false
    to go back to the plain "Coming soon" button.
    To see all the badges before that, open http://localhost:5179/?badges (works on this computer only).
 
@@ -19,7 +19,7 @@
   const STORES = {
     ios: { url: "", soon: true, badge: "img/badges/app-store.svg", alt: "Download on the App Store" },
     android: { url: "", soon: true, badge: "img/badges/google-play.png", alt: "Get it on Google Play" },
-    pc: { url: "", badge: "img/badges/steam.svg", alt: "Steam",
+    pc: { url: "", soon: true, badge: "img/badges/steam.svg", alt: "Steam",
       legal: "Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation in the U.S. and/or other countries." },
   };
   // A look at the badges before launch: never on the public site, where the stores do not allow it yet.
