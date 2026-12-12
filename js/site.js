@@ -244,7 +244,7 @@
 
   // How to play: each word swerves in like Mochi changing rows, then its card swerves in after it.
   const how = document.querySelector(".how"), cardsEl = how.querySelector(".cards");
-  const howWords = new SplitText(".how .h2", { type: "words" }).words;
+  const howWords = gsap.utils.toArray(".how .h2 span");
   const howCards = gsap.utils.toArray(".how .card");
   // One swerve: race in from the side (1 = right, -1 = left), weave up, down and level out, leaning into each turn.
   function swerve(el, side, size) {
