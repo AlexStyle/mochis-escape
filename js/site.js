@@ -242,9 +242,55 @@
   gsap.ticker.add(() => { if (onScreen) drawBeam(); });
   ScrollTrigger.addEventListener("refresh", () => { layoutSearch(); renderSearch(state.p); });
 
-  // How to play: cards deal in.
-  gsap.from(".card", { y: 60, rotate: () => gsap.utils.random(-4, 4), autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.6)",
-    scrollTrigger: { trigger: ".cards", start: "top 80%" } });
+  // How to play: each word swerves in like Mochi changing rows, then its card swerves in after it.
+  const how = document.querySelector(".how"), cardsEl = how.querySelector(".cards");
+  const howWords = new SplitText(".how .h2", { type: "words" }).words;
+  const howCards = gsap.utils.toArray(".how .card");
+  // One swerve: race in from the side (1 = right, -1 = left), weave up, down and level out, leaning into each turn.
+  function swerve(el, side, size) {
+    return gsap.timeline()
+      .fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, ease: "none" }, 0)
+      .fromTo(el, { x: side * window.innerWidth * 0.7 }, { x: 0, duration: 0.75, ease: "power2.out" }, 0)
+      .to(el, { duration: 0.8, ease: "none", keyframes: { y: [size, -size * 0.65, size * 0.3, 0], rotate: [0, side * 10, side * -6, 0], easeEach: "sine.inOut" } }, 0);
+  }
+  function swerveCard(card, side) {
+    return swerve(card, side, 70)
+      .fromTo(card.querySelector(".card__icon"), { scale: 0.5 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 0.5);
+  }
+  gsap.matchMedia().add({ wide: "(min-width: 1150px) and (min-height: 600px)", narrow: "not all and (min-width: 1150px) and (min-height: 600px)" }, (ctx) => {
+    if (ctx.conditions.wide) {
+      // All four cards fit in one row: hold the page while the four pairs arrive, one pair per stretch of scroll.
+      // The timeline chases the scroll position, so the order holds however fast you scroll, and it runs back on the way up.
+      const tl = gsap.timeline({ paused: true }), stops = [0];
+      howWords.forEach((word, i) => {
+        tl.add(swerve(word, 1, 60), stops[i]).add(swerveCard(howCards[i], 1), stops[i] + 0.35);
+        stops.push(tl.duration());
+      });
+      const at = [0, 0.35, 0.65, 0.95];     // screens scrolled since the section's top passed 45% of the window
+      let beat = 0;
+      const chase = (self) => {
+        const gone = (self.scroll() - self.start) / window.innerHeight;
+        const want = at.filter((d) => gone > d).length;
+        if (want === beat) return;
+        beat = want;
+        const left = Math.abs(stops[want] - tl.time());
+        gsap.to(tl, { time: stops[want], duration: Math.min(left, 1.2 + left * 0.25), ease: "none", overwrite: true });
+      };
+      ScrollTrigger.create({ trigger: how, start: "top top", end: "+=80%", pin: true });
+      ScrollTrigger.create({ trigger: how, start: "top 45%", end: "+=135%", onUpdate: chase, onRefresh: chase, onLeave: chase, onLeaveBack: chase });
+    } else {
+      // Cards are stacked: the words come in together, then each card as you reach it, from alternate sides.
+      const play = (tl, trigger, start) => {
+        tl.pause(0);
+        ScrollTrigger.create({ trigger, start, onEnter: () => tl.play(), onLeaveBack: () => tl.reverse() });
+      };
+      const words = gsap.timeline();
+      howWords.forEach((word, i) => words.add(swerve(word, 1, 40), i * 0.22));
+      play(words, how.querySelector(".h2"), "top 80%");
+      // measured from the grid, because the cards themselves are parked off to the side
+      howCards.forEach((card, i) => play(swerveCard(card, i % 2 ? 1 : -1), cardsEl, () => `top+=${card.offsetTop - cardsEl.offsetTop} 78%`));
+    }
+  });
 
   // Final call.
   gsap.from(".final .h2, .final p, .final .store", { y: 40, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", clearProps: "transform",
