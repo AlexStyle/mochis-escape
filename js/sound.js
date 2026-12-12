@@ -3,7 +3,7 @@
 // unlike <audio loop>. Nothing downloads until the first click.
 (() => {
   "use strict";
-  const button = document.querySelector(".sound");
+  const button = document.querySelector(".sound:not(.motion)");
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!button || !AC) { if (button) button.hidden = true; return; }
 

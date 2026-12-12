@@ -85,6 +85,25 @@ a { color: inherit; }
 @media (hover: hover) { .sound:hover { translate: 0 -3px; box-shadow: 0 7px 0 var(--ink); } }
 @media (max-width: 480px) { .sound__label { display: none; } .sound { padding: 0 9px; } }
 
+/* Animations button (js/motion.js): same shape as Sound, sunny when off so people can find it. */
+.sound[hidden] { display: none; }
+.motion .sound__label { white-space: nowrap; }
+.motion__slash { display: none; }
+.motion .sound__icon path:not(.motion__slash) { stroke-width: .8; }
+.motion .sound__icon .motion__slash { stroke-width: 2.4; }
+.motion .sound__icon .motion__gap { stroke: var(--sun); stroke-width: 6.5; }   /* clears the sparkle around the slash */
+.motion[aria-pressed="true"] { background: var(--ink); }
+.motion[aria-pressed="false"] { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+.motion[aria-pressed="false"] .motion__slash { display: inline; }
+@media (max-width: 760px) { .motion .sound__label { display: none; } .motion { padding: 0 9px; } }
+@media (max-width: 480px) {
+  .topbar { padding-left: 12px; padding-right: 12px; }
+  .topbar__right { gap: 7px; }
+  .wordmark { font-size: 16px; }
+  .topbar .pill { font-size: 13px; padding: 7px 10px; white-space: nowrap; }
+}
+@media (max-width: 350px) { .topbar .wordmark { display: none; } .topbar { justify-content: flex-end; } }
+
 /* ---------- Hover: cat ears pop up from behind the buttons ---------- */
 /* The ears sit behind the button (z-index -1, no stacking context on the button) and slide up on hover. */
 .topbar .pill::before, .store::before {
@@ -370,11 +389,12 @@ a { color: inherit; }
 .tbd { background: #ffd6de; padding: 0 4px; border-radius: 4px; }
 
 /* ---------- Motion off ---------- */
+/* Follows the device's setting, unless the visitor turned animations on with the button. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-  .beam { opacity: .6; }
-  .spycam__rec b { animation: none; }
+  html:not(.motion-on) *, html:not(.motion-on) *::before, html:not(.motion-on) *::after { transition: none !important; animation: none !important; }
 }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { transition: none !important; animation: none !important; }
+html.no-motion .beam { opacity: .6; }
 
 @media (max-width: 640px) {
   .store { min-width: 0; flex: 1 1 100%; justify-content: center; }

@@ -5,7 +5,7 @@
   const L = window.MOCHI_LIVE;
   const bg = document.querySelector(".hero__bg");
   if (!L || !bg) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = document.documentElement.classList.contains("no-motion");   // set by motion.js
   const phone = window.matchMedia("(max-width: 640px)");  // same breakpoint as the CSS painting swap
   const SVG = "http://www.w3.org/2000/svg";
   const WING_UP = "M-7,1 Q-3.6,-4.2 0,0.4 Q3.6,-4.2 7,1";

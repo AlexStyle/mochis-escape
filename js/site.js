@@ -1,7 +1,7 @@
 // Mochi's Escape site: Lenis smooth scroll and GSAP scroll scenes over the painted art.
 (() => {
   "use strict";
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = document.documentElement.classList.contains("no-motion");   // set by motion.js
 
   // ---------- Searchlight scene layout ----------
   // Measured on img/night_rooftops.webp (1536x1024, v2): the walkway Mochi runs on, and the bench she slides under.
