@@ -35,7 +35,7 @@
     for (const p of S.parts) {
       const [x, y, w, h] = p.box;
       const img = new Image();
-      img.src = `img/live/${shot}_${p.name}.webp?v=2`;
+      img.src = `img/live/${shot}_${p.name}_day.webp?v=1`;      // sunset's and night's copies: js/windows.js
       img.alt = "";
       img.className = `live-part live-${p.anim}`;
       Object.assign(img.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
@@ -70,14 +70,21 @@
     fit();
     if (reduce) return;
 
+    const all = (anim) => {
+      const own = layer;
+      if (!own.querySelector(`.live-${anim}`)) return null;
+      const each = (fn) => own.querySelectorAll(`.live-${anim}`).forEach((el) => fn(el.classList));
+      return { add: (c) => each((l) => l.add(c)), remove: (c) => each((l) => l.remove(c)) };
+    };
+
     // Blink: a quick close, sometimes twice.
     const blink = () => {
-      const b = parts.blink;
+      const b = all("blink");      // day, sunset and night each have their own copy of him (js/windows.js)
       if (!b) return;
       if (onScreen) {
-        b.classList.add("on");
-        later(() => b.classList.remove("on"), 130);
-        if (Math.random() < 0.25) later(() => { b.classList.add("on"); later(() => b.classList.remove("on"), 120); }, 320);
+        b.add("on");
+        later(() => b.remove("on"), 130);
+        if (Math.random() < 0.25) later(() => { b.add("on"); later(() => b.remove("on"), 120); }, 320);
       }
       later(blink, rnd(2600, 6200));
     };
@@ -85,10 +92,10 @@
 
     // Ear twitch now and then.
     const twitch = () => {
-      const e = parts.ear;
+      const e = all("twitch");
       if (!e) return;
       if (onScreen) {
-        e.classList.remove("twitch"); void e.offsetWidth; e.classList.add("twitch");
+        e.remove("twitch"); void layer.offsetWidth; e.add("twitch");
       }
       later(twitch, rnd(3800, 9000));
     };
@@ -140,7 +147,7 @@
     if (!layer) return;
     const S = L[shot];
     const W = bg.clientWidth, H = bg.clientHeight;
-    const s = Math.max(W / S.w, H / S.h);
+    const s = Math.max(W / S.w, H / S.h * (S.zoom || 1));
     const x = (W - S.w * s) * S.pos[0], y = (H - S.h * s) * S.pos[1];
     layer.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
   }

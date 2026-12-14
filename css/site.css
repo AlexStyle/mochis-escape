@@ -148,10 +148,18 @@ a { color: inherit; }
 /* Painted hero (v2: Codex paint-over of the Godot blockout; look approved as hero_bg_B 2026-12-11). Taller than the hero so the parallax drift never shows an edge. */
 .hero__bg {
   position: absolute; inset: -8% 0 -8% 0;
-  background: url(../img/hero_bg.webp?v=13) center 60% / cover no-repeat;
+  background: url(../img/hero_bg.webp?v=15) center 60% / cover no-repeat;
 }
 /* Living hero (js/live.js): sprites cut from the painting, placed in painting pixels; the layer is scaled like the cover background. */
 .hero__live { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+/* Animated windows (js/windows.js): canvases over the painting, which is itself the story's first moment, by day. */
+.windows { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.windows.is-on { opacity: 1; }
+.hero__light { position: absolute; inset: 0; }      /* one whole picture per light: day, sunset, night */
+.hero__sun, .hero__moon, .hero__air { position: absolute; }
+.hero__air { left: 0; top: 0; }
+.hero__light > img:first-child, .hero__stars { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.search .windows { z-index: 0; left: calc(var(--bgx) * 1px); top: auto; bottom: 0; width: calc(1536px * var(--s)); height: calc(1024px * var(--s)); }
 .live-part, .live-birds { position: absolute; left: 0; top: 0; }
 .live-birds { overflow: visible; }
 .live-birds path { fill: none; stroke: #2a1a3a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -222,7 +230,9 @@ a { color: inherit; }
   position: absolute; left: 50%; bottom: 22px; z-index: 6; translate: -50% 0;
   font-family: var(--display); font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
   color: var(--paper); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+  animation: cue-out .8s 9s forwards;      /* it has said what it had to: the windows under it have a story to tell */
 }
+@keyframes cue-out { to { opacity: 0; } }
 
 /* ---------- Sections ---------- */
 .section { position: relative; padding: clamp(80px, 12vw, 160px) clamp(20px, 6vw, 80px); }
@@ -257,7 +267,7 @@ a { color: inherit; }
 .search {
   --s: 0.8; --bgx: 0; --ground: 70; --k: 0.13;
   position: relative; height: 100svh; min-height: 560px; overflow: hidden;
-  background: #241843 url(../img/night_rooftops.webp?v=11) no-repeat;
+  background: #241843 url(../img/night_rooftops.webp?v=13) no-repeat;
   background-size: auto calc(1024px * var(--s));
   background-position: calc(var(--bgx) * 1px) bottom;
 }
@@ -429,9 +439,16 @@ html.no-motion .beam { opacity: .6; }
   .mission__goals li::after { left: 4px; top: -1px; width: 5px; height: 10px; border-width: 0 3px 3px 0; }
   .search__rig { top: 268px; }
   .spycam__time { display: none; }
-  .hero__bg { background-image: url(../img/hero_bg_mobile.webp?v=13); background-position: center bottom; } /* tall painting made for phones */
+  .hero__bg { background-image: url(../img/hero_bg_mobile.webp?v=15); background-position: 70% bottom; background-size: max(100%, 86.4svh) auto; bottom: 0; } /* tall painting made for phones; down to its last row of windows, and the cat on the chimney whole */
   .story__grid { grid-template-columns: 1fr; }
   .kittens { max-width: 320px; margin: 0 auto; }
   .store { padding: 8px 16px; }
   .store strong { font-size: 18px; }
+}
+/* Phones: the drone flies under the last badge, not behind it. */
+@media (max-width: 640px) and (min-height: 780px) { .hero__copy { padding-bottom: 33vh; } }
+@media (max-width: 640px) and (max-height: 779.9px) { /* a short phone: everything a little tighter, below the top bar */
+  .hero__copy { place-content: start center; padding: 66px 20px 0; }
+  .hero .logo { font-size: clamp(44px, 8.4vh, 60px); }
+  .hero .stores { margin-top: 8px; zoom: .74; }      /* badges, labels and the clear space around them, all alike */
 }
