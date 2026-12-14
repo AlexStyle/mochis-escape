@@ -236,11 +236,9 @@
   gsap.to(".hero__copy", { yPercent: -25, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true } });
   gsap.to(".scroll-cue", { y: 8, repeat: -1, yoyo: true, duration: 0.8, ease: "sine.inOut" });
 
-  // Story: the panel lands, each line pops in, the kittens bounce up.
+  // Story: the panel lands, the words slide in, the kittens bounce up.
   gsap.from(".story .panel", { y: 80, rotate: -2, autoAlpha: 0, duration: 0.8, ease: "power3.out",
     scrollTrigger: { trigger: ".story", start: "top 75%" } });
-  gsap.from(".story__lead", { y: 16, autoAlpha: 0, duration: 0.5, ease: "power2.out",
-    scrollTrigger: { trigger: ".story__lead", start: "top 85%" } });
   gsap.from(".story__lines p", { x: -30, autoAlpha: 0, duration: 0.5, stagger: 0.18, ease: "power2.out",
     scrollTrigger: { trigger: ".story__lines", start: "top 80%" } });
   gsap.from(".kittens", { y: 50, scale: 0.85, rotate: 5, autoAlpha: 0, duration: 0.7, delay: 0.5, ease: "back.out(2)",
