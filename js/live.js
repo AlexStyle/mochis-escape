@@ -35,7 +35,7 @@
     for (const p of S.parts) {
       const [x, y, w, h] = p.box;
       const img = new Image();
-      img.src = `img/live/${shot}_${p.name}.webp`;
+      img.src = `img/live/${shot}_${p.name}.webp?v=2`;
       img.alt = "";
       img.className = `live-part live-${p.anim}`;
       Object.assign(img.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });

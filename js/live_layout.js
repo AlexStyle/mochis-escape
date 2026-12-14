@@ -96,21 +96,21 @@ window.MOCHI_LIVE = {
     "name": "ear",
     "box": [
      1296,
-     776,
+     786,
      19,
      19
     ],
     "anim": "twitch",
     "pivot": [
      1304.9,
-     789.3
+     799.3
     ]
    },
    {
     "name": "blink",
     "box": [
      1278,
-     793,
+     803,
      29,
      15
     ],
@@ -182,9 +182,9 @@ window.MOCHI_LIVE = {
     "name": "sleep",
     "box": [
      26,
-     1446,
+     1452,
      94,
-     56
+     50
     ],
     "anim": "breathe"
    },
