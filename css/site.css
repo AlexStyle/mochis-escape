@@ -148,7 +148,7 @@ a { color: inherit; }
 /* Painted hero (v2: Codex paint-over of the Godot blockout; look approved as hero_bg_B 2026-12-11). Taller than the hero so the parallax drift never shows an edge. */
 .hero__bg {
   position: absolute; inset: -8% 0 -8% 0;
-  background: url(../img/hero_bg.webp?v=15) center 60% / cover no-repeat;
+  background: url(../img/hero_bg.webp?v=16) center 60% / cover no-repeat;
 }
 /* Living hero (js/live.js): sprites cut from the painting, placed in painting pixels; the layer is scaled like the cover background. */
 .hero__live { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
@@ -439,7 +439,7 @@ html.no-motion .beam { opacity: .6; }
   .mission__goals li::after { left: 4px; top: -1px; width: 5px; height: 10px; border-width: 0 3px 3px 0; }
   .search__rig { top: 268px; }
   .spycam__time { display: none; }
-  .hero__bg { background-image: url(../img/hero_bg_mobile.webp?v=15); background-position: 70% bottom; background-size: max(100%, 86.4svh) auto; bottom: 0; } /* tall painting made for phones; down to its last row of windows, and the cat on the chimney whole */
+  .hero__bg { background-image: url(../img/hero_bg_mobile.webp?v=16); background-position: 70% bottom; background-size: max(100%, 86.4svh) auto; bottom: 0; } /* tall painting made for phones; down to its last row of windows, and the cat on the chimney whole */
   .story__grid { grid-template-columns: 1fr; }
   .kittens { max-width: 320px; margin: 0 auto; }
   .store { padding: 8px 16px; }

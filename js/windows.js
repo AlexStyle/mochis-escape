@@ -13,13 +13,14 @@
   const OVER = /^bulbs/;      // hangs in front of windows: on the upper layer, or a window repainting would cover it
   const IN_STORY = { sleep: "roof_grey", tail: "roof_cream", ear: "roof_tux", blink: "roof_tux" };      // rooftop cats with a story of their own need no sprite on top
   // Painting pixels: where the drone flies and Mochi runs. sky hides the drone behind the houses, clip keeps its beam on one roof.
+  // run: Mochi from..to; seen: the gap between the houses; roofs: the two ledges she runs on; jumps: [from, to, height there, height here, how high], over the gap, and over the last side ledge and off behind the brick house.
   const FX = {
     hero: { y: 466, low: 540, w: 112, path: [560, 880, 985], beam: 720, mw: 50, open: [592, 912], eyes: [[1285.2, 811, 2.9], [1300, 810.4, 2.9]], clip: [612, 926],
       sky: [[500, 250], [500, 466], [536, 466], [584, 482], [584, 700], [919, 700], [919, 501], [960, 488], [1030, 488], [1030, 250]],
-      roofs: [[600, 632], [708, 632], [729, 648], [940, 648]] },
+      run: [600, 950], seen: [612, 918.5], roofs: [632, 648], jumps: [[686, 750, 632, 648, 20], [862, 950, 648, 650, 29]] },
     mobile: { y: 1106, low: 1186, w: 100, path: [315, 620, 700], beam: 1420, mw: 50, open: [344, 650], eyes: [[920, 1424.4, 2.4], [932, 1425.6, 2.4]], clip: [353, 667],
       sky: [[262, 850], [262, 1097], [290, 1097], [336, 1112], [336, 1400], [657, 1400], [657, 1128], [697, 1120], [760, 1120], [760, 850]],
-      roofs: [[338, 1274], [448, 1274], [472, 1288], [684, 1288]] },
+      run: [338, 694], seen: [353, 661.5], roofs: [1274, 1288], jumps: [[428, 494, 1274, 1288, 20], [606, 694, 1288, 1290, 29]] },
   };
   const phone = window.matchMedia("(max-width: 640px)");      // same breakpoint as the CSS painting swap
 
@@ -36,7 +37,7 @@
       S.painting = getComputedStyle(FX[name] ? bg : search).backgroundImage;
       await picture(S.painting.match(/url\("?([^")]+)/)[1]);
       const d = await twice(async () => {
-        const r = await fetch(`${DIR}${name}.json${V}`);
+        const r = await fetch(`${DIR}${name}.json?v=8`);
         if (!r.ok) throw new Error(`${name}.json: ${r.status}`);
         return r.json();
       });
@@ -48,7 +49,7 @@
         [S.dawn, S.sun, S.gap, S.moon, S.stars, S.mask, ...S.clouds] = await Promise.all(["dawn", "sun", "gap", "moon", "stars", "mask", ...LIGHTS.map((l) => `clouds_${l}`)].map((p) => file(`${name}_${p}.webp`)));
         await Promise.all(window.MOCHI_LIVE[name].parts.filter((p) => !d.windows[IN_STORY[p.name]]).flatMap((p) => LIGHTS.map((light) => file(`${name}_${p.name}_${light}.webp`))));
       }
-      S.cats = new Set(Object.keys(d.windows).filter((n) => n.startsWith("roof_"))); S.fps = d.fps; S.light = d.light; S.sky = d.sky;
+      S.cats = new Set(Object.keys(d.windows).filter((n) => n.startsWith("roof_"))); S.fps = d.fps; S.light = d.light; S.sky = d.sky; S.sunway = d.sunway;
       S.under = Object.entries(d.windows).filter(([n]) => !OVER.test(n)).map(([, w]) => w);
       S.over = Object.entries(d.windows).filter(([n]) => OVER.test(n)).map(([, w]) => w);
       S.ready = true;
@@ -114,16 +115,17 @@
       c.restore();
     }
     if (t >= 174) {      // Mochi crosses the roof behind its back
-      const R = F.roofs, x = R[0][0] + (R[3][0] - R[0][0]) * (t - 174) / 6.4;
-      let y = x < R[1][0] ? R[1][1] : R[2][1];
-      if (x >= R[1][0] - 10 && x < R[2][0] + 12) {
-        const v = (x - R[1][0] + 10) / (R[2][0] - R[1][0] + 22);
-        y = R[1][1] + (R[2][1] - R[1][1]) * v - Math.sin(v * Math.PI) * 15;
+      const x = F.run[0] + (F.run[1] - F.run[0]) * (t - 174) / 6.4, hop = F.jumps.find(([a, b]) => x > a && x < b);
+      let y = F.roofs[x < F.jumps[0][1] ? 0 : 1], lean = 0;
+      if (hop) {
+        const [a, b, y0, y1, up] = hop, v = (x - a) / (b - a);
+        y = y0 + (y1 - y0) * v - Math.sin(v * Math.PI) * up;
+        lean = -Math.cos(v * Math.PI) * .22;      // nose up on the way up, down on the way down
       }
-      const p = S.run[Math.floor(t * 7) % 2], h = F.mw * p.naturalHeight / p.naturalWidth;
-      roofOnly();
-      if (y >= (x < R[1][0] ? R[1][1] : R[2][1]) - .5) { c.fillStyle = "rgba(16,8,44,.42)"; c.beginPath(); c.ellipse(x, y - 1, F.mw * .4, 2.2, 0, 0, 7); c.fill(); }      // his shadow on the roof
-      c.drawImage(p, x - F.mw / 2, y - h, F.mw, h); c.restore();
+      const p = S.run[hop ? 0 : Math.floor(t * 7) % 2], h = F.mw * p.naturalHeight / p.naturalWidth;      // stretched out while in the air
+      c.save(); c.beginPath(); c.rect(F.seen[0], 0, F.seen[1] - F.seen[0], H); c.clip();
+      if (!hop) { c.fillStyle = "rgba(16,8,44,.42)"; c.beginPath(); c.ellipse(x, y - 1, F.mw * .4, 2.2, 0, 0, 7); c.fill(); }      // her shadow on the roof
+      c.translate(x, y - h / 2); c.rotate(lean); c.drawImage(p, -F.mw / 2, -h / 2, F.mw, h); c.restore();
     }
   }
 
@@ -185,11 +187,11 @@
     return { light, box, a: A.getContext("2d"), b: B.getContext("2d"), under: [], over: [], level: -1, extra };
   }
 
-  // Evening: the sun comes down from the top of the sky, sinks behind the far roofs, and the moon and the stars come out as the sky darkens. Dawn is the same backwards.
-  // [story second, height] for the sun: 1 above the picture, 0 where it was painted, -1 behind the roofs. The moon is out when 1.
+  // The sun comes up behind the houses on the left, stands beside the title all day, and sets where it was painted; the moon and the stars come out as the sky darkens.
+  // Its way is S.sunway, from score.py, because the still page shows it too. The moon is out when 1.
   // The moon comes up from behind the house on the right and climbs all night; the dawn pales it. [second, x, y] of its middle; box is the piece of sky it crosses.
   const MOONWAY = { hero: { box: [1000, 120, 260, 260], way: [[113, 1190, 322], [142, 1072, 262], [342, 1060, 192]] }, mobile: { box: [730, 230, 230, 640], way: [[113, 892, 800], [146, 806, 640], [342, 800, 490]] } };
-  const SUN = [[0, -1], [48, -1], [59, 0], [74, 1], [90, 1], [106, 0], [117, -1], [300, -1]], MOON = [[0, 1], [42, 1], [53, 0], [108, 0], [118, 1], [300, 1]];
+  const MOON = [[0, 1], [42, 1], [53, 0], [108, 0], [118, 1], [300, 1]];
   const along = (path) => {
     let i = 0;
     while (i < path.length - 2 && t >= path[i + 1][0]) i++;
@@ -197,24 +199,28 @@
     return a + (b - a) * ease((t - t0) / (t1 - t0));
   };
   function sunCanvas(S) {
-    const [x, y, w, h] = S.sky.gap, c = Object.assign(document.createElement("canvas"), { width: w, height: h, className: "hero__sun" });
-    Object.assign(c.style, { left: x + "px", top: y + "px" });
+    const [x, y, w, h] = S.sky.gap, deep = y + h, wide = S.mask.naturalWidth, c = Object.assign(document.createElement("canvas"), { width: wide, height: deep, className: "hero__sun" });
+    Object.assign(c.style, { left: 0, top: 0 });
+    // where the sky is open: all of it, and at the horizon the notch between the roofs it sinks into
+    const m = S.open = Object.assign(document.createElement("canvas"), { width: wide, height: deep }), g = m.getContext("2d"), cut = S.sky.air - y;
+    g.drawImage(S.mask, 0, 0);
+    g.drawImage(S.gap, 0, cut, w, h - cut, x, y + cut, w, h - cut);
     return c;
   }
   function drawSun(S, c) {
-    const up = along(SUN), [x, y, w, h] = S.sky.gap, [sx, sy, size] = S.sky.sun;
-    if (up === c.at) return;
-    c.at = up;
-    // It comes up on the left, crosses to the right, and goes down where it was painted.
-    const X = sx - x - S.sky.rise * (t < 80 ? 1 - Math.max(up, 0) * .35 : Math.max(up, 0) * .55), Y = sy - y - (up > 0 ? up * (sy + size * 1.35) : up * 78);
-    c.clearRect(0, 0, w, h);
-    if (up > -1) {
-      c.fillStyle = "rgba(255,236,170,.13)";      // the glow falls away in flat steps, in the painting's manner
-      for (const r of [.78, .68, .59]) { c.beginPath(); c.arc(X + size / 2, Y + size / 2, size * r, 0, 7); c.fill(); }
-      c.drawImage(S.sun, X, Y);
-    }
+    const W = S.sunway;
+    let i = 0;
+    while (i < W.length - 2 && t >= W[i + 1][0]) i++;
+    const [t0, x0, y0] = W[i], [t1, x1, y1] = W[i + 1], u = ease((t - t0) / (t1 - t0)), size = S.sky.sun[2], key = i + u;
+    if (key === c.at) return;
+    c.at = key;
+    const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.fillStyle = "rgba(255,236,170,.13)";      // the glow falls away in flat steps, in the painting's manner
+    for (const r of [.78, .68, .59]) { c.beginPath(); c.arc(x, y, size * r, 0, 7); c.fill(); }
+    c.drawImage(S.sun, x - size / 2, y - size / 2);
     c.globalCompositeOperation = "destination-in";      // behind the roofs
-    c.drawImage(S.gap, 0, 0);
+    c.drawImage(S.open, 0, 0);
     c.globalCompositeOperation = "source-over";
   }
   // The clouds drift one way behind the houses, right round in five minutes: the same strip of sky in each light.
